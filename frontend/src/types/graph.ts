@@ -13,7 +13,7 @@ export interface GraphLink {
   target: string | GraphNode;
   name: string;
   workers: number;
-  status: 'running' | 'starting' | 'stopped' | 'stopping' | 'failing';
+  status: 'running' | 'starting' | 'stopped' | 'stopping' | 'failing' | 'unknown';
   url: string;
   grafana_url?: string;
 }

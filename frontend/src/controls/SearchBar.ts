@@ -1,5 +1,6 @@
 import { GraphFilters } from '../graph/GraphFilters.js';
 import { JobsTable } from './JobsTable.js';
+import { countUnknownJobs } from '../graph/graphUtils.js';
 
 /**
  * Bottom-center search bar. Owns the filtering controls (search input,
@@ -10,11 +11,32 @@ export class SearchBar {
   private graphFilters: GraphFilters;
   private jobsTable: JobsTable;
   private searchInput!: HTMLInputElement;
+  private tableButton!: HTMLButtonElement;
+  private unknownBadge!: HTMLSpanElement;
 
   constructor(graphFilters: GraphFilters, jobsTable: JobsTable) {
     this.graphFilters = graphFilters;
     this.jobsTable = jobsTable;
     this.render();
+    this.graphFilters.onDataChange(data => this.updateUnknownBadge(countUnknownJobs(data.links)));
+  }
+
+  /**
+   * Show a warning badge on the Jobs Table button when any jobs are active
+   * but have no execution (status 'unknown'). Counts all loaded jobs,
+   * independent of the current search filter.
+   */
+  private updateUnknownBadge(count: number): void {
+    const defaultTitle = 'Show/hide the jobs table';
+    if (count === 0) {
+      this.unknownBadge.hidden = true;
+      this.tableButton.title = defaultTitle;
+      return;
+    }
+    const message = `${count} job${count === 1 ? '' : 's'} with unknown status (active but no execution)`;
+    this.unknownBadge.hidden = false;
+    this.unknownBadge.textContent = `⚠ ${count}`;
+    this.tableButton.title = `${defaultTitle}\n${message}`;
   }
 
   private render(): void {
@@ -71,6 +93,12 @@ export class SearchBar {
     tableButton.addEventListener('click', () => {
       this.jobsTable.toggle();
     });
+    this.tableButton = tableButton;
+
+    this.unknownBadge = document.createElement('span');
+    this.unknownBadge.className = 'search-bar__warning-badge';
+    this.unknownBadge.hidden = true;
+    tableButton.appendChild(this.unknownBadge);
 
     bar.appendChild(this.searchInput);
     bar.appendChild(modeSelect);

@@ -107,6 +107,10 @@ export class GuiControls {
       .name('Failing')
       .onChange(() => this.graphRenderer.updateLinkColors());
 
+    linkFolder.addColor(colors, 'linkUnknown')
+      .name('No Execution')
+      .onChange(() => this.graphRenderer.updateLinkColors());
+
     linkFolder.addColor(colors, 'linkDefault')
       .name('Default')
       .onChange(() => this.graphRenderer.updateLinkColors());

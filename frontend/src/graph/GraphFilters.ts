@@ -3,6 +3,7 @@ import type { GraphView } from './GraphView.js';
 import { endpointId } from './graphUtils.js';
 
 type FilterChangeCallback = () => void;
+type DataChangeCallback = (data: GraphData) => void;
 
 interface FilterResult {
   /** IDs of every node included by the filter. */
@@ -18,6 +19,7 @@ export class GraphFilters {
   private view: GraphView | null;
   private filterState: FilterState;
   private changeCallbacks: FilterChangeCallback[];
+  private dataCallbacks: DataChangeCallback[];
 
   constructor() {
     this.originalData = null;
@@ -27,10 +29,20 @@ export class GraphFilters {
       filterMode: 'Highlight'
     };
     this.changeCallbacks = [];
+    this.dataCallbacks = [];
   }
 
   public setOriginalData(data: GraphData): void {
     this.originalData = data;
+    this.dataCallbacks.forEach(cb => cb(data));
+  }
+
+  /**
+   * Register a callback invoked with the full (unfiltered) dataset whenever
+   * new graph data is loaded, on initial load and on each refresh.
+   */
+  public onDataChange(callback: DataChangeCallback): void {
+    this.dataCallbacks.push(callback);
   }
 
   /**

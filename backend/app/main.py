@@ -127,7 +127,11 @@ def _process_jobs_to_graph(jobs_data):
         try:
             base_teraslice = settings.teraslice_url.rstrip('/')
             teraslice_url = f"{base_teraslice}/jobs/{job['job_id']}"
-            logger.debug(f"{job['name']} - {job['ex']['_status']} - {teraslice_url}")
+            # A job can remain `active` without having an execution (e.g. it was
+            # registered but never started), in which case Teraslice returns
+            # `"ex": {}` with no `_status`.
+            status = (job.get('ex') or {}).get('_status') or 'unknown'
+            logger.debug(f"{job['name']} - {status} - {teraslice_url}")
 
             job_info = JobInfo(job, logger)
 
@@ -142,7 +146,7 @@ def _process_jobs_to_graph(jobs_data):
                     'name': job['name'],
                     'url': teraslice_url,
                     'workers': job['workers'],
-                    'status': job['ex']['_status']
+                    'status': status
                 }
                 if settings.grafana_url:
                     base_grafana = settings.grafana_url.rstrip('/')
