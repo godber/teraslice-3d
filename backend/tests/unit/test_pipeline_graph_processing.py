@@ -164,3 +164,25 @@ class TestPipelineGraphProcessing:
         result = _process_jobs_to_graph([test_job])
         link = result['links'][0]
         assert 'grafana_url' not in link
+    @pytest.mark.parametrize('job_extra', [
+        {'ex': {}},       # active job with no execution
+        {'ex': None},
+        {},               # `ex` missing entirely
+    ], ids=['empty_ex', 'null_ex', 'missing_ex'])
+    def test_process_job_without_execution_status(self, job_extra):
+        """Jobs that are active but have no execution should not break the graph."""
+        test_job = {
+            'job_id': 'no_ex_job',
+            'name': 'never_started',
+            'workers': 1,
+            'operations': [
+                {'_op': 'kafka_reader', 'topic': 'input_topic'},
+                {'_op': 'elasticsearch_bulk', 'index': 'output_index'}
+            ],
+            **job_extra,
+        }
+
+        result = _process_jobs_to_graph([test_job])
+
+        assert len(result['links']) == 1
+        assert result['links'][0]['status'] == 'unknown'

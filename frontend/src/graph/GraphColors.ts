@@ -16,6 +16,7 @@ export const colors = {
   linkStopped: '#fde047',    // bright yellow
   linkStopping: '#fdba74',   // luminous orange
   linkFailing: '#ff6b6b',    // glowing red
+  linkUnknown: '#f472b6',    // hot pink - active job with no execution
   linkDefault: '#94a3b8'     // bright slate gray
 };
 
@@ -121,5 +122,6 @@ export function getLinkColor(link: GraphLink): string {
   else if (link.status == 'stopped') return colors.linkStopped;
   else if (link.status == 'stopping') return colors.linkStopping;
   else if (link.status == 'failing') return colors.linkFailing;
+  else if (link.status == 'unknown') return colors.linkUnknown;
   return colors.linkDefault; // default fallback
 }

@@ -15,7 +15,7 @@ declare module '3d-force-graph' {
     target: string | ForceGraphNode;
     name: string;
     workers: number;
-    status: 'running' | 'starting' | 'stopped' | 'stopping' | 'failing';
+    status: 'running' | 'starting' | 'stopped' | 'stopping' | 'failing' | 'unknown';
     url: string;
     [key: string]: any;
   }

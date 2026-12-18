@@ -329,3 +329,17 @@ describe('GraphFilters view interaction', () => {
     );
   });
 });
+
+describe('GraphFilters.onDataChange', () => {
+  it('notifies listeners with the full dataset when data is set', () => {
+    const filters = new GraphFilters();
+    const received: GraphData[] = [];
+    filters.onDataChange(d => received.push(d));
+
+    const data: GraphData = { nodes: [], links: [] };
+    filters.setOriginalData(data);
+    filters.setOriginalData(data);
+
+    expect(received).toEqual([data, data]);
+  });
+});
